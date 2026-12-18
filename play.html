@@ -1,0 +1,40 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Blind Five — Can you stop at 5.000?</title><meta name=description content="The clock vanishes after one second. Stop at five. Challenge a friend to beat your timing.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 42%,#212733,transparent 65%),#0c0e12;color:#f4f5ee;font:16px Arial,sans-serif;text-align:center;--lime:#ceff47}
+main{max-width:520px;margin:auto;padding:0 18px 24px}header,footer,.stats{display:flex;align-items:center;justify-content:space-between}header{height:70px;border-bottom:1px solid #373b44}b{font:italic 1000 23px Arial;letter-spacing:-1.5px}em,strong{color:var(--lime)}small,footer,.stats,#msg{font: bold 12px monospace;letter-spacing:1px;text-transform:uppercase;color:#b4baca}h1{font-size:clamp(32px,5vh,50px);letter-spacing:-2px;margin:4vh 0 6px}p{margin:0;color:#c2c7d2;line-height:1.5}
+#dial{width:min(39vh,83vw,352px);aspect-ratio:1;position:relative;margin:3vh auto;display:grid;place-content:center;border-radius:50%;background:radial-gradient(#161a22 59%,transparent 60%),repeating-conic-gradient(#747c88 0deg 0.5deg,transparent .5deg 3deg);box-shadow:0 0 65px #0006}
+#dial:before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(var(--lime) 0deg 1.3deg,transparent 1.3deg 30deg);mask:radial-gradient(transparent 58%,black 59%);transform:rotate(-.65deg)}
+#clock{font:bold clamp(36px,min(9vh,17vw),74px) monospace;letter-spacing:-.08em;padding-right:.08em;margin:7px 0}#msg{color:var(--lime)}button{cursor:pointer;touch-action:manipulation;background:#242830;border:1px solid #414652;color:inherit;font:bold 15px Arial;border-radius:12px;padding:14px}button:hover{filter:brightness(1.13)}#tap{width:100%;background:var(--lime);color:#121509;font:bold 24px Arial;letter-spacing:1px;padding:19px;border:0;box-shadow:0 5px #849f39}#tap:active{transform:translateY(3px)}#tap.live{background:#ff825f;box-shadow:0 5px #9b432c}.stats{margin:26px 0;gap:6px}.stats div{flex:1}.stats div+div{border-left:1px solid #414652}output{display:block;font:bold 18px monospace;color:white;margin-top:6px}footer{border-top:1px solid #373b44;padding-top:16px}a{color:inherit}button:disabled{opacity:.5;cursor:default}#target{font:bold 14px monospace;color:var(--lime);margin-top:10px}
+</style>
+<main><header><b>BLIND <em>FIVE</em></b><small>01 / Timing test</small></header>
+<h1>Stop at <strong>5.000</strong></h1><p>The clock disappears after one second.<br>Tap again when you think five seconds are up.</p><div id=target></div>
+<div id=dial><small>seconds</small><div id=clock>0.000</div><div id=msg aria-live=polite>Ready?</div></div>
+<button id=tap>START</button>
+<section class=stats><div>Best miss<output id=best>—</output></div><div>Last miss<output id=last>—</output></div><div>Attempts<output id=count>0</output></div></section>
+<footer><span>Tap or spacebar</span><button id=share disabled>Challenge a friend ↗</button></footer><p id=link></p>
+<aside id="ad" hidden style="margin:24px auto">Advertisement</aside><details style="margin:24px auto;color:#adb3bf;font-size:13px"><summary>Rules &amp; privacy</summary><p>Closest to 5,000 milliseconds wins. Switching tabs cancels a round. Scores are casual and self-reported. Your best miss and attempt count stay in this browser. Challenge links include your best miss. Optional ads use Adsterra. Change your choice with Ad preferences.</p><button id="clear">Reset my scores</button></details><p><a href="/pocketbench/">Explore 27 more tools and games ↗</a></p><button id="prefs">Ad preferences</button></main>
+<script>
+const $=id=>document.getElementById(id),show=(id,v)=>$(id).textContent=v
+let start=null,frame,record=Infinity,total=0
+const rival=new URLSearchParams(location.search).get('beat')
+if(rival!==null && /^\d{1,8}$/.test(rival))show('target','Friend challenge · '+rival+' ms off')
+try{let a=JSON.parse(localStorage.blindFive);if(Number.isInteger(a.total)&&a.total>0&&Number.isInteger(a.record)){total=a.total;record=a.record}}catch{}
+function stats(){show('best',record===Infinity?'—':record+' ms');show('count',total);$('share').disabled=start!==null||!total}
+stats()
+function draw(){let t=performance.now()-start;if(t>=1000){show('clock','?.???');show('msg','Trust your gut');return}show('clock',(t/1000).toFixed(3));frame=requestAnimationFrame(draw)}
+function play(){
+let now=performance.now()
+if(start===null){start=now;show('msg','Counting');show('tap','STOP');$('tap').className='live';show('link','');stats();draw();return}
+let elapsed=Math.round(now-start),delta=elapsed-5000,miss=Math.abs(delta)
+reset();show('clock',(elapsed/1000).toFixed(3));show('last',miss+' ms')
+show('msg',!miss?'Perfect!':miss+' ms '+(delta<0?'early':'late'))
+record=Math.min(record,miss);total++;stats()
+try{localStorage.blindFive=JSON.stringify({total,record})}catch{}
+}
+function reset(){cancelAnimationFrame(frame);start=null;show('tap','TRY AGAIN');$('tap').className='';stats()}
+document.onvisibilitychange=()=>{if(document.hidden&&start!==null){reset();show('clock','0.000');show('msg','Round canceled')}}
+$('tap').onclick=play
+document.onkeydown=e=>{if(e.code==='Space'&&e.target!==$('share')){e.preventDefault();if(!e.repeat)play()}}
+$('share').onclick=async()=>{let url=location.href.split(/[?#]/)[0]+'?beat='+record,text='I was '+record+' ms off 5 seconds with the clock hidden. Can you beat me?'
+try{if(navigator.share)return await navigator.share({text,url});await navigator.clipboard.writeText(text+' '+url);show('link','Challenge copied!')}catch(e){if(e.name!=='AbortError')show('link',url)}}
+document.getElementById('clear').onclick=()=>{if(start===null){record=Infinity;total=0;stats();show('last','—');try{localStorage.removeItem('blindFive')}catch{}}}</script><script src="/pocketbench/banner-v3.js"></script></html>
