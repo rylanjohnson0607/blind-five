@@ -37,4 +37,4 @@ $('tap').onclick=play
 document.onkeydown=e=>{if(e.code==='Space'&&e.target!==$('share')){e.preventDefault();if(!e.repeat)play()}}
 $('share').onclick=async()=>{let url=location.href.split(/[?#]/)[0]+'?beat='+record,text='I was '+record+' ms off 5 seconds with the clock hidden. Can you beat me?'
 try{if(navigator.share)return await navigator.share({text,url});await navigator.clipboard.writeText(text+' '+url);show('link','Challenge copied!')}catch(e){if(e.name!=='AbortError')show('link',url)}}
-document.getElementById('clear').onclick=()=>{if(start===null){record=Infinity;total=0;stats();show('last','—');try{localStorage.removeItem('blindFive')}catch{}}}</script><script src="/pocketbench/ads.js?v=quiet2"></script></html>
+document.getElementById('clear').onclick=()=>{if(start===null){record=Infinity;total=0;stats();show('last','—');try{localStorage.removeItem('blindFive')}catch{}}}</script><script src="/pocketbench/banner-v3.js"></script></html>
