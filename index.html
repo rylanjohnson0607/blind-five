@@ -12,7 +12,7 @@ main{max-width:520px;margin:auto;padding:0 18px 24px}header,footer,.stats{displa
 <button id=tap>START</button>
 <section class=stats><div>Best miss<output id=best>—</output></div><div>Last miss<output id=last>—</output></div><div>Attempts<output id=count>0</output></div></section>
 <footer><span>Tap or spacebar</span><button id=share disabled>Challenge a friend ↗</button></footer><p id=link></p>
-<aside id="ad" hidden style="margin:24px auto">Advertisement</aside><details style="margin:24px auto;color:#adb3bf;font-size:13px"><summary>Rules &amp; privacy</summary><p>Closest to 5,000 milliseconds wins. Switching tabs cancels a round. Scores are casual and self-reported. Your best miss and attempt count stay in this browser. Challenge links include your best miss. No ad or analytics scripts are active.</p><button id="clear">Reset my scores</button></details></main>
+<aside id="ad" hidden style="margin:24px auto">Advertisement</aside><details style="margin:24px auto;color:#adb3bf;font-size:13px"><summary>Rules &amp; privacy</summary><p>Closest to 5,000 milliseconds wins. Switching tabs cancels a round. Scores are casual and self-reported. Your best miss and attempt count stay in this browser. Challenge links include your best miss. Optional ads use Adsterra. Change your choice with Ad preferences.</p><button id="clear">Reset my scores</button></details><p><a href="/pocketbench/">Explore 27 more tools and games ↗</a></p><button id="prefs">Ad preferences</button></main>
 <script>
 const $=id=>document.getElementById(id),show=(id,v)=>$(id).textContent=v
 let start=null,frame,record=Infinity,total=0
@@ -37,4 +37,4 @@ $('tap').onclick=play
 document.onkeydown=e=>{if(e.code==='Space'&&e.target!==$('share')){e.preventDefault();if(!e.repeat)play()}}
 $('share').onclick=async()=>{let url=location.href.split(/[?#]/)[0]+'?beat='+record,text='I was '+record+' ms off 5 seconds with the clock hidden. Can you beat me?'
 try{if(navigator.share)return await navigator.share({text,url});await navigator.clipboard.writeText(text+' '+url);show('link','Challenge copied!')}catch(e){if(e.name!=='AbortError')show('link',url)}}
-document.getElementById('clear').onclick=()=>{if(start===null){record=Infinity;total=0;stats();show('last','—');try{localStorage.removeItem('blindFive')}catch{}}}</script></html>
+document.getElementById('clear').onclick=()=>{if(start===null){record=Infinity;total=0;stats();show('last','—');try{localStorage.removeItem('blindFive')}catch{}}}</script><script src="/pocketbench/ads.js"></script></html>
